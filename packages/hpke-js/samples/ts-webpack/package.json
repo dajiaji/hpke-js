@@ -9,8 +9,8 @@
   },
   "devDependencies": {
     "http-server": "^14.1.1",
-    "typescript": "^7.0.2",
-    "webpack": "^5.113.0",
+    "typescript": "^7.1.2",
+    "webpack": "^5.114.1",
     "webpack-cli": "^7.3.3"
   },
   "dependencies": {
