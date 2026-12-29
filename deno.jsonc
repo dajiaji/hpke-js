@@ -2,7 +2,8 @@
   // HPKE-JS Project Configuration
   // This file configures the Deno workspace for the HPKE (Hybrid Public Key Encryption) implementation
 
-  // Workspace members - all packages and their sample projects
+  // Workspace members - all packages. The samples (./samples) are not members on
+  // purpose: they use the published packages, and not the sources.
   "workspace": [
     "./packages/common",
     "./packages/core",
@@ -17,18 +18,6 @@
     "./packages/cose",
     "./packages/jose",
     "./packages/ohttp",
-    "./packages/core/samples/deno",
-    "./packages/chacha20poly1305/samples/deno",
-    "./packages/dhkem-x25519/samples/deno",
-    "./packages/dhkem-x448/samples/deno",
-    "./packages/dhkem-secp256k1/samples/deno",
-    "./packages/hybridkem-x25519-kyber768/samples/deno",
-    "./packages/hybridkem-x-wing/samples/deno",
-    "./packages/hpke-js/samples/deno",
-    "./packages/ml-kem/samples/deno",
-    "./packages/cose/samples/deno",
-    "./packages/jose/samples/deno",
-    "./packages/ohttp/samples/deno",
     "./utils"
   ],
   // Exclude bench files from module graph so that npm: specifiers for
@@ -320,40 +309,17 @@
     "bun-link:jose": "cd npm/packages/jose && bun link",
 
     // === SAMPLE EXECUTION TASKS ===
-    "sample": {
-      "description": "Run sample code demonstrations for Deno and Node.js environments",
-      "command": "deno task sample:deno && deno task sample:node"
+    // Runs the samples (./samples) with the published packages on Node.js, Deno and Bun.
+    // e.g. `deno task test:samples --runtime=node,bun core jose`
+    "test:samples": {
+      "description": "Run every sample on Node.js, Deno and Bun with the published packages",
+      "command": "node scripts/test_samples.ts"
     },
-    "sample:deno": "deno task sample:deno:core && deno task sample:deno:chacha20poly1305 && deno task sample:deno:dhkem-x25519 && deno task sample:deno:dhkem-x448 && deno task sample:deno:dhkem-secp256k1 && deno task sample:deno:hybridkem-x25519-kyber768 && deno task sample:deno:hybridkem-x-wing && deno task sample:deno:hpke-js && deno task sample:deno:ml-kem && deno task sample:deno:cose && deno task sample:deno:jose && deno task sample:deno:ohttp",
-    "sample:deno:core": "cd packages/core && deno task sample:deno",
-    "sample:deno:chacha20poly1305": "cd packages/chacha20poly1305 && deno task sample:deno",
-    "sample:deno:dhkem-x25519": "cd packages/dhkem-x25519 && deno task sample:deno",
-    "sample:deno:dhkem-x448": "cd packages/dhkem-x448 && deno task sample:deno",
-    "sample:deno:dhkem-secp256k1": "cd packages/dhkem-secp256k1 && deno task sample:deno",
-    "sample:deno:hybridkem-x25519-kyber768": "cd packages/hybridkem-x25519-kyber768 && deno task sample:deno",
-    "sample:deno:hybridkem-x-wing": "cd packages/hybridkem-x-wing && deno task sample:deno",
-    "sample:deno:hpke-js": "cd packages/hpke-js && deno task sample:deno",
-    "sample:deno:ml-kem": "cd packages/ml-kem && deno task sample:deno",
-    "sample:deno:cose": "cd packages/cose && deno task sample:deno",
-    "sample:deno:jose": "cd packages/jose && deno task sample:deno",
-    "sample:deno:ohttp": "cd packages/ohttp && deno task sample:deno",
-    "sample:node": "deno task sample:node:core && deno task sample:node:chacha20poly1305 && deno task sample:node:dhkem-x25519 && deno task sample:node:dhkem-x448 && deno task sample:node:dhkem-secp256k1 && deno task sample:node:hybridkem-x25519-kyber768 && deno task sample:node:hybridkem-x-wing && deno task sample:node:hpke-js && deno task sample:node:ml-kem && deno task sample:node:cose && deno task sample:node:jose",
-    "sample:node:core": "cd packages/core && deno task sample:node",
-    "sample:node:chacha20poly1305": "cd packages/chacha20poly1305 && deno task sample:node",
-    "sample:node:dhkem-x25519": "cd packages/dhkem-x25519 && deno task sample:node",
-    "sample:node:dhkem-x448": "cd packages/dhkem-x448 && deno task sample:node",
-    "sample:node:dhkem-secp256k1": "cd packages/dhkem-secp256k1 && deno task sample:node",
-    "sample:node:hybridkem-x25519-kyber768": "cd packages/hybridkem-x25519-kyber768 && deno task sample:node",
-    "sample:node:hybridkem-x-wing": "cd packages/hybridkem-x-wing && deno task sample:node",
-    "sample:node:hpke-js": "cd packages/hpke-js && deno task sample:node",
-    "sample:node:ml-kem": "cd packages/ml-kem && deno task sample:node",
-    "sample:node:cose": "cd packages/cose && deno task sample:node",
-    "sample:node:jose": "cd packages/jose && deno task sample:node",
 
     // === DEPENDENCY MANAGEMENT ===
     "update": {
       "description": "Update dependencies for all test environments",
-      "command": "deno task update:cloudflare && deno task update:browsers && deno task update:bun && deno task update:fastly && deno task update:samples && deno task update-lock && deno task update:workspace-lock"
+      "command": "deno task update:cloudflare && deno task update:browsers && deno task update:bun && deno task update:fastly && deno task update-lock && deno task update:workspace-lock"
     },
     "update:cloudflare": "deno task update:cloudflare:core && deno task update:cloudflare:chacha20poly1305 && deno task update:cloudflare:dhkem-x25519 && deno task update:cloudflare:dhkem-x448 && deno task update:cloudflare:dhkem-secp256k1 && deno task update:cloudflare:hybridkem-x25519-kyber768 && deno task update:cloudflare:hybridkem-x-wing && deno task update:cloudflare:hpke-js && deno task update:cloudflare:ml-kem && deno task update:cloudflare:cose && deno task update:cloudflare:jose && deno task update:cloudflare:ohttp",
     "update:cloudflare:core": "cd packages/core/test/runtimes/cloudflare && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
@@ -403,20 +369,6 @@
     "update:fastly:cose": "cd packages/cose/test/runtimes/fastly && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
     "update:fastly:jose": "cd packages/jose/test/runtimes/fastly && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
     "update:fastly:ohttp": "cd packages/ohttp/test/runtimes/fastly && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples": "deno task update:samples:core && deno task update:samples:chacha20poly1305 && deno task update:samples:dhkem-x25519 && deno task update:samples:dhkem-x448 && deno task update:samples:dhkem-secp256k1 && deno task update:samples:hybridkem-x25519-kyber768 && deno task update:samples:hybridkem-x-wing && deno task update:samples:hpke-js && deno task update:samples:ml-kem && deno task update:samples:cose && deno task update:samples:jose && deno task update:samples:hpke-js:ts-node && deno task update:samples:hpke-js:ts-webpack",
-    "update:samples:core": "cd packages/core/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:chacha20poly1305": "cd packages/chacha20poly1305/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:dhkem-x25519": "cd packages/dhkem-x25519/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:dhkem-x448": "cd packages/dhkem-x448/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:dhkem-secp256k1": "cd packages/dhkem-secp256k1/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:hybridkem-x25519-kyber768": "cd packages/hybridkem-x25519-kyber768/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:hybridkem-x-wing": "cd packages/hybridkem-x-wing/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:hpke-js": "cd packages/hpke-js/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:ml-kem": "cd packages/ml-kem/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:cose": "cd packages/cose/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:jose": "cd packages/jose/samples/node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:hpke-js:ts-node": "cd packages/hpke-js/samples/ts-node && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
-    "update:samples:hpke-js:ts-webpack": "cd packages/hpke-js/samples/ts-webpack && npm exec --yes npm-check-updates@23.1.1 -- --packageFile package.json -u --target minor",
     "update:workspace-lock": "deno task npm-build && cd npm && npm update",
 
     // === BUILD AND DISTRIBUTION ===
