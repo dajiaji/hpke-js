@@ -1,0 +1,15 @@
+{
+  "name": "hpke-js-sample-jose",
+  "description": "JOSE-HPKE: JWE Integrated Encryption and Key Encryption.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@hpke/jose": "^0.1.0"
+  }
+}

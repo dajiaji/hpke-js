@@ -1,0 +1,15 @@
+{
+  "name": "hpke-js-sample-hpke-js",
+  "description": "HPKE with a cipher suite which is chosen by identifiers.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "hpke-js": "^1.8.1"
+  }
+}

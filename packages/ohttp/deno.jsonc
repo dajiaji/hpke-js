@@ -9,7 +9,6 @@
     "exclude": [
       "CHANGES.md",
       "dnt.ts",
-      "samples/",
       "test/",
       "tsconfig.docs.json",
       "tsconfig.json"
@@ -22,7 +21,6 @@
       "dnt.ts",
       "mod.ts",
       "*.ts",
-      "samples/",
       "src/",
       "test/"
     ],
@@ -40,7 +38,6 @@
       "dnt.ts",
       "mod.ts",
       "*.ts",
-      "samples/",
       "src/",
       "test/"
     ],

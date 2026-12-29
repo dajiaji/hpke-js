@@ -1,0 +1,16 @@
+{
+  "name": "hpke-js-sample-dhkem-x448",
+  "description": "HPKE with DHKEM(X448, HKDF-SHA512).",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@hpke/core": "^1.10.1",
+    "@hpke/dhkem-x448": "^1.8.1"
+  }
+}

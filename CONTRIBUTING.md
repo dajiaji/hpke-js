@@ -182,7 +182,9 @@ The project is organized as a monorepo with the following packages:
 - `packages/hpke-js`: Main HPKE package
 - `packages/ml-kem`: ML-KEM implementation
 
-Each package contains its own tests and samples in the `samples/deno` directory.
+Each package contains its own tests. The samples of all packages are in the
+[`samples`](./samples/) directory at the root of the repository, one directory
+for each.
 
 ### Dependencies
 
@@ -225,74 +227,51 @@ Before submitting a pull request, ensure that:
 
 - Update relevant documentation files
 - Add JSDoc comments for new public APIs
-- Include examples in the `samples/deno` directory
+- Include examples in the `samples` directory
 - Update the README if necessary
 
 ### Running Sample Code
 
-You can use the following tasks to run sample code:
+The samples are in the [`samples`](./samples/) directory: one directory for each
+package, with a `main.ts` which is the same file for Node.js, Deno and Bun, a
+`package.json` and a `deno.json`. They use the packages as they are published on
+npm and JSR, and not the sources of the repository. See
+[samples/README.md](./samples/README.md) for the details.
 
 #### Running All Samples
 
 ```bash
-deno task sample
+deno task test:samples
 ```
 
-This runs samples for all packages in both Deno and Node.js environments.
+This runs every sample on Node.js, Deno and Bun, each in a directory of its own
+outside the repository, and checks that the `package.json` and the `deno.json`
+of a sample ask for the same packages in the same ranges. It needs Node.js 22.18
+or later, Deno and Bun.
 
 #### Running Samples in Specific Environments
 
-To run samples only in Deno environment:
-
 ```bash
-deno task sample:deno
-```
-
-To run samples only in Node.js environment:
-
-```bash
-deno task sample:node
+deno task test:samples --runtime=node       # Node.js only
+deno task test:samples --runtime=deno,bun   # Deno and Bun
 ```
 
 #### Running Samples for Specific Packages
 
-To run Deno samples for specific packages:
-
 ```bash
-deno task sample:deno:core                  # Run samples for core package
-deno task sample:deno:chacha20poly1305      # Run samples for ChaCha20-Poly1305 package
-deno task sample:deno:dhkem-x25519          # Run samples for X25519 DHKEM package
-deno task sample:deno:dhkem-x448            # Run samples for X448 DHKEM package
-deno task sample:deno:dhkem-secp256k1       # Run samples for secp256k1 DHKEM package
-deno task sample:deno:hybridkem-x25519-kyber768 # Run samples for X25519Kyber768 hybrid package (deprecated)
-deno task sample:deno:hybridkem-x-wing      # Run samples for X-Wing hybrid package
-deno task sample:deno:hpke-js               # Run samples for main HPKE package
-deno task sample:deno:ml-kem                # Run samples for ML-KEM package
-deno task sample:deno:cose                  # Run samples for COSE-HPKE package
-deno task sample:deno:jose                  # Run samples for JOSE-HPKE package
-deno task sample:deno:ohttp                 # Run samples for OHTTP package
+deno task test:samples core                 # The sample of @hpke/core
+deno task test:samples cose jose            # The samples of @hpke/cose and @hpke/jose
+deno task test:samples --runtime=node ohttp # The sample of @hpke/ohttp on Node.js
 ```
 
-To run Node.js samples for specific packages:
+A sample can also be run where it is:
 
 ```bash
-deno task sample:node:core                  # Run samples for core package
-deno task sample:node:chacha20poly1305      # Run samples for ChaCha20-Poly1305 package
-deno task sample:node:dhkem-x25519          # Run samples for X25519 DHKEM package
-deno task sample:node:dhkem-x448            # Run samples for X448 DHKEM package
-deno task sample:node:dhkem-secp256k1       # Run samples for secp256k1 DHKEM package
-deno task sample:node:hybridkem-x25519-kyber768 # Run samples for X25519Kyber768 hybrid package (deprecated)
-deno task sample:node:hybridkem-x-wing      # Run samples for X-Wing hybrid package
-deno task sample:node:hpke-js               # Run samples for main HPKE package
-deno task sample:node:ml-kem                # Run samples for ML-KEM package
-deno task sample:node:cose                  # Run samples for COSE-HPKE package
-deno task sample:node:jose                  # Run samples for JOSE-HPKE package
+cd samples/core
+npm install && node main.ts   # Node.js
+deno run main.ts              # Deno
+bun install && bun main.ts    # Bun
 ```
-
-Sample code can be found in the `samples/deno` and `samples/node` directories of
-each package. Deno samples use the local workspace sources, while Node.js
-samples install the released packages from the npm registry using their
-committed `package-lock.json` (`npm ci`).
 
 ## Release Process
 

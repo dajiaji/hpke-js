@@ -1,0 +1,16 @@
+{
+  "name": "hpke-js-sample-chacha20poly1305",
+  "description": "HPKE with ChaCha20-Poly1305 as the AEAD.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@hpke/chacha20poly1305": "^1.8.1",
+    "@hpke/core": "^1.10.1"
+  }
+}

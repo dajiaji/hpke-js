@@ -1,6 +1,0 @@
-{
-  "compilerOptions": {
-    "module": "nodenext",
-    "target": "es2022"
-  }
-}
