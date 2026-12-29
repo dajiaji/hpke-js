@@ -36,6 +36,7 @@ export {
   ValidationError,
 } from "@hpke/common";
 export { Aes128Gcm, Aes256Gcm } from "./src/aeads/aesGcm.ts";
+export { Chacha20Poly1305 } from "./src/aeads/chacha20Poly1305.ts";
 export { ExportOnly } from "./src/aeads/exportOnly.ts";
 export {
   CipherSuite,

@@ -6,13 +6,15 @@ import type { ConformanceTester } from "./conformanceTester.ts";
 import type { TestVector } from "./testVector.ts";
 
 import { createConformanceTester } from "./conformanceTester.ts";
-import { getPath } from "./utils.ts";
+import { getPath, isChacha20Poly1305Supported } from "./utils.ts";
 
 describe("RFC9180 conformance", () => {
   let testVectors: TestVector[];
   let tester: ConformanceTester;
+  let chacha20Poly1305Supported: boolean;
 
   beforeAll(async () => {
+    chacha20Poly1305Supported = await isChacha20Poly1305Supported();
     testVectors = JSON.parse(
       await Deno.readTextFile(
         getPath("../../../test/vectors/test-vectors.json"),
@@ -56,15 +58,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("Base/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 0 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("Base/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 0 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("Base/DhkemP*/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -86,15 +91,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("Base/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 0 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("Base/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 0 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("Base/DhkemX25519/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -119,15 +127,21 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("Base/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 0 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("Base/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 0 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
+          if (isDeno()) {
+            continue;
+          }
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("Base/DhkemX448/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -152,15 +166,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("PSK/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 1 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("PSK/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 1 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("PSK/DhkemP*/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -182,15 +199,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("PSK/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 1 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("PSK/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 1 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("PSK/DhkemX25519/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -215,15 +235,21 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("PSK/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 1 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("PSK/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 1 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
+          if (isDeno()) {
+            continue;
+          }
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("PSK/DhkemX448/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -248,15 +274,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("Auth/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 2 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("Auth/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 2 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("Auth/DhkemP*/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -278,15 +307,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("Auth/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 2 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("Auth/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 2 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("Auth/DhkemX25519/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -311,15 +343,21 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("Auth/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 2 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("Auth/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 2 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
+          if (isDeno()) {
+            continue;
+          }
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("Auth/DhkemX448/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -344,15 +382,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("AuthPSK/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 3 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("AuthPSK/DhkemP*/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 3 && v.kem_id < 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("AuthPSK/DhkemP*/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -374,15 +415,18 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("AuthPSK/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 3 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("AuthPSK/DhkemX25519/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 3 && v.kem_id === 0x0020 && v.aead_id === 0x0003) {
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("AuthPSK/DhkemX25519/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {
@@ -407,15 +451,21 @@ describe("RFC9180 conformance", () => {
     });
   });
 
-  // describe("AuthPSK/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
-  //   it("should match demonstrated values", async () => {
-  //     for (const v of testVectors) {
-  //       if (v.mode === 3 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
-  //         await tester.test(v);
-  //       }
-  //     }
-  //   });
-  // });
+  describe("AuthPSK/DhkemX448/HkdfSha*/ChaCha20Poly1305 in test-vectors.json", () => {
+    it("should match demonstrated values", async () => {
+      if (!chacha20Poly1305Supported) {
+        return;
+      }
+      for (const v of testVectors) {
+        if (v.mode === 3 && v.kem_id === 0x0021 && v.aead_id === 0x0003) {
+          if (isDeno()) {
+            continue;
+          }
+          await tester.test(v);
+        }
+      }
+    });
+  });
 
   describe("AuthPSK/DhkemX448/HkdfSha*/ExportOnly in test-vectors.json", () => {
     it("should match demonstrated values", async () => {

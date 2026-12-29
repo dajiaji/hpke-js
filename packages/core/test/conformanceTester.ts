@@ -12,6 +12,7 @@ import {
   AeadId,
   Aes128Gcm,
   Aes256Gcm,
+  Chacha20Poly1305,
   CipherSuite,
   DecapError,
   DeserializeError,
@@ -69,8 +70,8 @@ function createAead(id: AeadId): AeadInterface {
       return new Aes128Gcm();
     case AeadId.Aes256Gcm:
       return new Aes256Gcm();
-    // case AeadId.Chacha20Poly1305:
-    //   return new Chacha20Poly1305();
+    case AeadId.Chacha20Poly1305:
+      return new Chacha20Poly1305();
     case AeadId.ExportOnly:
       return new ExportOnly();
     default:

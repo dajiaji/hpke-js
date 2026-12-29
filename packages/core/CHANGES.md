@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Add `Chacha20Poly1305`, an AEAD built on the ChaCha20-Poly1305 of the Web
+  Cryptography API. It works only on the runtimes that support the algorithm
+  natively; `@hpke/chacha20poly1305` remains the choice for the other runtimes
+  and for small messages.
+- Fix `Aes128Gcm` and `Aes256Gcm` zeroizing the key of the caller when it is
+  given as an `ArrayBuffer`. The encryption context now keeps and zeroizes its
+  own copy of the key.
+- Fix the encryption contexts of `Aes128Gcm` and `Aes256Gcm` importing an
+  already zeroized key when `seal()` or `open()` is called again while the first
+  call is still setting up the key. `CipherSuite` was not affected.
+
 ## Version 1.10.1
 
 Released 2026-11-08

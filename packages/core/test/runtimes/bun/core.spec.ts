@@ -6,6 +6,7 @@ import {
   AeadId,
   Aes128Gcm,
   Aes256Gcm,
+  Chacha20Poly1305,
   CipherSuite,
   DhkemP256HkdfSha256,
   DhkemP384HkdfSha384,
@@ -52,8 +53,8 @@ function createAead(id: AeadId): AeadInterface {
       return new Aes128Gcm();
     case AeadId.Aes256Gcm:
       return new Aes256Gcm();
-    // case AeadId.Chacha20Poly1305:
-    //   return new Chacha20Poly1305();
+    case AeadId.Chacha20Poly1305:
+      return new Chacha20Poly1305();
     case AeadId.ExportOnly:
       return new ExportOnly();
     default:
@@ -89,6 +90,41 @@ test("bun - normal cases", async () => {
           expect().fail("ng: " + (e as Error).message);
         }
       }
+    }
+  }
+});
+
+test("bun - ChaCha20Poly1305 of Web Cryptography API", async () => {
+  try {
+    await crypto.subtle.importKey(
+      "raw-secret" as "raw",
+      new Uint8Array(32),
+      { name: "ChaCha20-Poly1305" },
+      false,
+      ["encrypt", "decrypt"],
+    );
+  } catch {
+    // Not supported by this version of bun.
+    return;
+  }
+  for (const kem of [0x0010, 0x0011, 0x0012]) {
+    for (const kdf of [0x0001, 0x0002, 0x0003]) {
+      const suite = new CipherSuite({
+        kem: createKem(kem),
+        kdf: createKdf(kdf),
+        aead: createAead(0x0003),
+      });
+      const rkp = await suite.kem.generateKeyPair();
+      const sender = await suite.createSenderContext({
+        recipientPublicKey: rkp.publicKey,
+      });
+      const recipient = await suite.createRecipientContext({
+        recipientKey: rkp,
+        enc: sender.enc,
+      });
+      const ct = await sender.seal(new TextEncoder().encode("hello world!"));
+      const pt = await recipient.open(ct);
+      expect(new TextDecoder().decode(pt)).toBe("hello world!");
     }
   }
 });
