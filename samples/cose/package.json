@@ -1,0 +1,15 @@
+{
+  "name": "hpke-js-sample-cose",
+  "description": "COSE-HPKE: COSE_Encrypt0 and COSE_Encrypt.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@hpke/cose": "^0.2.0"
+  }
+}

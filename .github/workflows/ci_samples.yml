@@ -1,0 +1,73 @@
+name: Samples CI
+
+# The samples use the packages as they are published, not the sources of the
+# repository: a change of the sources does not change what they do. They are
+# run when they change, and every week, as a new version of a package or of a
+# runtime may break them.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "samples/**"
+      - "scripts/test_samples.ts"
+      - ".github/workflows/ci_samples.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "samples/**"
+      - "scripts/test_samples.ts"
+      - ".github/workflows/ci_samples.yml"
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Node.js runs TypeScript directly from 22.18 on.
+        node-version: [22, 24, 26]
+
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Show the version of Node.js
+        run: node --version
+      - name: Run the samples
+        run: node scripts/test_samples.ts --runtime=node
+
+  deno-bun:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@e95548e56dfa95d4e1a28d6f422fafe75c4c26fb # v2.0.3
+        with:
+          deno-version: 2.x
+      # It runs the script, and not the samples.
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24.x
+      - uses: oven-sh/setup-bun@ecf28ddc73e819eb6fa29df6b34ef8921c743461 # v2.1.3
+        with:
+          bun-version: latest
+      - name: Show the versions of Deno and Bun
+        run: |
+          deno --version
+          bun --version
+      # Not by "deno task", which first installs what the workspace of the
+      # repository depends on, and the samples use none of it.
+      - name: Run the samples
+        run: node scripts/test_samples.ts --runtime=deno,bun

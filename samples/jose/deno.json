@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@hpke/jose": "jsr:@hpke/jose@^0.1.0"
+  }
+}

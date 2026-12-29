@@ -1,0 +1,15 @@
+{
+  "name": "hpke-js-sample-core",
+  "description": "HPKE with the cipher suite of @hpke/core.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@hpke/core": "^1.10.1"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "hpke-js-sample-ml-kem",
+  "description": "HPKE with ML-KEM-768.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@hpke/core": "^1.10.1",
+    "@hpke/ml-kem": "^0.3.1"
+  }
+}

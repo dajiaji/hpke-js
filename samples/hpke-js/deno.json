@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "hpke-js": "jsr:@hpke/hpke-js@^1.8.1"
+  }
+}

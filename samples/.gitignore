@@ -1,0 +1,7 @@
+# What the runtimes write where a sample is run. No lock file is tracked: a
+# sample takes the latest versions which its package.json or deno.json allows.
+node_modules/
+package-lock.json
+bun.lock
+bun.lockb
+deno.lock

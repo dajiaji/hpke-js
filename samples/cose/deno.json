@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@hpke/cose": "jsr:@hpke/cose@^0.2.0"
+  }
+}

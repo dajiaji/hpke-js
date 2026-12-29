@@ -9,7 +9,6 @@
     "packages/**/*"
   ],
   "exclude": [
-    "packages/**/samples/**/*",
     "packages/**/test/**/*"
   ]
 }
