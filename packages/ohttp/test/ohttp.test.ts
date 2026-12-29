@@ -235,6 +235,105 @@ Deno.test("client validates configuration without selecting primitives", async (
   await assertRejects(() => gateway.decapsulateRequest([new Uint8Array(3)]));
 });
 
+Deno.test("client skips key configurations for KEMs it does not know", async () => {
+  const kem = new DhkemX25519HkdfSha256();
+  const kdf = new HkdfSha256();
+  const aead = new Aes128Gcm();
+  const encoding = createStandardEncoding();
+  const gateway = createOhttpGateway({
+    kem,
+    ...await kem.generateKeyPair(),
+    keyId: 9,
+    encoding,
+    kdfAeadPairs: [{ kdf, aead }],
+  });
+  const { serializeKeyConfig } = await import("../mod.ts");
+  const { concat, collect } = await import("../src/streams.ts");
+  // A key for a KEM that no built-in table knows, and an X-Wing key, both
+  // listed before the X25519 key, as a gateway preferring them would do.
+  const unknown = serializeKeyConfig({
+    keyId: 7,
+    kem: 0xfffe,
+    publicKey: new Uint8Array(77),
+    cipherSuites: [{ kdf: kdf.id, aead: aead.id }],
+  });
+  const xWing = serializeKeyConfig({
+    keyId: 8,
+    kem: 0x647a,
+    publicKey: new Uint8Array(1216),
+    cipherSuites: [{ kdf: kdf.id, aead: aead.id }],
+  });
+  const client = createOhttpClient({
+    kem,
+    kdf,
+    aead,
+    encoding,
+    keyConfig: concat([unknown, xWing, await gateway.publicKeyConfig]),
+  });
+  const wire = await collect(
+    (await client.encapsulateRequest([new Uint8Array([7])])).body,
+  );
+  assertEquals(wire[0], 9);
+  assertEquals(
+    await collect((await gateway.decapsulateRequest([wire])).body),
+    new Uint8Array([7]),
+  );
+  for (const keyConfig of [unknown, concat([unknown, xWing])]) {
+    assertThrows(
+      () => createOhttpClient({ kem, kdf, aead, encoding, keyConfig }),
+      OhttpError,
+      "KEM mismatch",
+    );
+  }
+  assertThrows(
+    () =>
+      createOhttpClient({
+        kem,
+        kdf,
+        aead,
+        encoding,
+        keyConfig: new Uint8Array(),
+      }),
+    OhttpError,
+    "Empty key configuration",
+  );
+});
+
+Deno.test("client parses its own KEM's key configuration by publicKeySize", async () => {
+  // A KEM unknown to the built-in table: X25519 under a private-use KEM ID.
+  class CustomKem extends DhkemX25519HkdfSha256 {
+    // deno-lint-ignore no-explicit-any
+    override readonly id = 0xfffe as any;
+  }
+  const kem = new CustomKem();
+  const kdf = new HkdfSha256();
+  const aead = new Aes128Gcm();
+  const encoding = createStandardEncoding();
+  const gateway = createOhttpGateway({
+    kem,
+    ...await kem.generateKeyPair(),
+    keyId: 5,
+    encoding,
+    kdfAeadPairs: [{ kdf, aead }],
+  });
+  const { collect } = await import("../src/streams.ts");
+  const client = createOhttpClient({
+    kem,
+    kdf,
+    aead,
+    encoding,
+    keyConfig: await gateway.publicKeyConfig,
+  });
+  const wire = await collect(
+    (await client.encapsulateRequest([new Uint8Array([7])])).body,
+  );
+  assertEquals(wire[0], 5);
+  assertEquals(
+    await collect((await gateway.decapsulateRequest([wire])).body),
+    new Uint8Array([7]),
+  );
+});
+
 Deno.test("key rotation selects the first complete matching suite and validates key IDs", async () => {
   const x = new DhkemX25519HkdfSha256();
   const p = new DhkemP256HkdfSha256();

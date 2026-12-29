@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Fix `deserializeKeyConfig` and `createOhttpClient` rejecting an
+  `application/ohttp-keys` payload that contains a key configuration for a KEM
+  they do not know. Such entries are now skipped, so a gateway can advertise a
+  key for a new KEM (e.g. X-Wing) next to its existing keys without breaking
+  clients that use another KEM.
+- Parse key configurations for X-Wing, ML-KEM-512/768/1024 and
+  X25519Kyber768Draft00. `createOhttpClient` also parses the entries of the KEM
+  it is given by that KEM's `publicKeySize`, so any `KemInterface`
+  implementation works with a raw `application/ohttp-keys` payload.
+- Add an optional `kems` argument to `deserializeKeyConfig` and export
+  `OhttpKemPublicKeySize`, to parse entries of KEMs that are not built in.
+
 ## Version 0.2.0
 
 Released 2026-11-14

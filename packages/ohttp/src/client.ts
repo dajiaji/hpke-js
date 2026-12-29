@@ -41,10 +41,15 @@ export interface OhttpClient {
 /** Create a client from the explicitly selected wire encoding and primitives. */
 export function createOhttpClient(params: OhttpClientParams): OhttpClient {
   const suite = new CipherSuite({ ...params, kdf: bindKdf(params.kdf) });
-  const configs = params.keyConfig instanceof Uint8Array
-    ? deserializeKeyConfig(params.keyConfig)
-    : [params.keyConfig];
-  if (!configs.length) throw new OhttpError("Empty key configuration");
+  const keyConfig = params.keyConfig;
+  if (keyConfig instanceof Uint8Array && !keyConfig.byteLength) {
+    throw new OhttpError("Empty key configuration");
+  }
+  // Parse with the supplied KEM's own public key length, so that any KEM
+  // works; entries for KEMs unknown to the parser are skipped.
+  const configs = keyConfig instanceof Uint8Array
+    ? deserializeKeyConfig(keyConfig, [suite.kem])
+    : [keyConfig];
   const matchingKem = configs.filter((config) => config.kem === suite.kem.id);
   if (!matchingKem.length) throw new OhttpError("KEM mismatch");
   const config = matchingKem.find((config) =>

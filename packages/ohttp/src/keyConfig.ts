@@ -21,6 +21,17 @@ export interface OhttpKeyConfig {
 }
 
 /**
+ * The identifier and public key length of a KEM, as needed to parse its
+ * KeyConfig entries. Every `KemInterface` instance satisfies this.
+ */
+export interface OhttpKemPublicKeySize {
+  /** HPKE KEM identifier. */
+  readonly id: number;
+  /** Length of the serialized public key (Npk) in bytes. */
+  readonly publicKeySize: number;
+}
+
+/**
  * Deserialize an `application/ohttp-keys` payload into key configurations.
  *
  * The wire format is a sequence of length-prefixed KeyConfig entries:
@@ -37,8 +48,25 @@ export interface OhttpKeyConfig {
  *   }
  *
  * Each KeyConfig is prefixed with its 2-byte length.
+ *
+ * The public key length is not on the wire; it follows from the KEM. An entry
+ * whose KEM is neither built in (see below) nor listed in `kems` cannot be
+ * parsed, so it is skipped by its length prefix and left out of the result.
+ * A gateway can therefore add keys for a new KEM without breaking clients
+ * that do not use it.
+ *
+ * Built-in KEMs: DHKEM(P-256/P-384/P-521), DHKEM(X25519), DHKEM(X448),
+ * X25519Kyber768Draft00, ML-KEM-512/768/1024 and X-Wing.
+ *
+ * @param data The `application/ohttp-keys` payload.
+ * @param kems Additional KEMs to parse, e.g. the `KemInterface` instances the
+ *   application uses. Their `publicKeySize` takes precedence over the built-in
+ *   one for the same `id`.
  */
-export function deserializeKeyConfig(data: Uint8Array): OhttpKeyConfig[] {
+export function deserializeKeyConfig(
+  data: Uint8Array,
+  kems: readonly OhttpKemPublicKeySize[] = [],
+): OhttpKeyConfig[] {
   const configs: OhttpKeyConfig[] = [];
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   let offset = 0;
@@ -55,8 +83,8 @@ export function deserializeKeyConfig(data: Uint8Array): OhttpKeyConfig[] {
     }
 
     const configEnd = offset + configLen;
-    const config = parseSingleKeyConfig(data, view, offset, configEnd);
-    configs.push(config);
+    const config = parseSingleKeyConfig(data, view, offset, configEnd, kems);
+    if (config) configs.push(config);
     offset = configEnd;
   }
 
@@ -68,7 +96,8 @@ function parseSingleKeyConfig(
   view: DataView,
   start: number,
   end: number,
-): OhttpKeyConfig {
+  kems: readonly OhttpKemPublicKeySize[],
+): OhttpKeyConfig | undefined {
   let offset = start;
 
   if (offset + 1 > end) throw new OhttpError("Truncated key config: keyId");
@@ -79,7 +108,10 @@ function parseSingleKeyConfig(
   const kem = view.getUint16(offset);
   offset += 2;
 
-  const npk = kemPublicKeyLength(kem);
+  const npk = kems.find((k) => k.id === kem)?.publicKeySize ??
+    kemPublicKeyLength(kem);
+  // Unknown KEM: the entry's layout is unknown, so the caller skips it.
+  if (npk === undefined) return undefined;
 
   if (offset + npk > end) {
     throw new OhttpError("Truncated key config: publicKey");
@@ -155,8 +187,8 @@ export function serializeKeyConfig(config: OhttpKeyConfig): Uint8Array {
   return buf;
 }
 
-/** Return the public key length in bytes for a given KEM ID. */
-function kemPublicKeyLength(kemId: number): number {
+/** Return the public key length in bytes for a KEM ID, if it is built in. */
+function kemPublicKeyLength(kemId: number): number | undefined {
   switch (kemId) {
     case 0x0010: // DHKEM(P-256, HKDF-SHA256)
       return 65;
@@ -168,8 +200,17 @@ function kemPublicKeyLength(kemId: number): number {
       return 32;
     case 0x0021: // DHKEM(X448, HKDF-SHA512)
       return 56;
+    case 0x0030: // X25519Kyber768Draft00
+    case 0x647a: // X-Wing
+      return 1216;
+    case 0x0040: // ML-KEM-512
+      return 800;
+    case 0x0041: // ML-KEM-768
+      return 1184;
+    case 0x0042: // ML-KEM-1024
+      return 1568;
     default:
-      throw new OhttpError(`Unsupported KEM ID: 0x${kemId.toString(16)}`);
+      return undefined;
   }
 }
 
