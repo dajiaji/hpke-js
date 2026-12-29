@@ -28,7 +28,8 @@ import { setupSender } from "./senderContext.ts";
  * {@link https://jsr.io/@hpke/core/doc/~/CipherSuite | @hpke/core#CipherSuite} as follows:
  * which supports only the ciphersuites that can be implemented on the native
  * {@link https://www.w3.org/TR/WebCryptoAPI/ | Web Cryptography API}.
- * Therefore, the following cryptographic algorithms are not supported for now:
+ * Therefore, the following cryptographic algorithms are available only on the
+ * runtimes that support them natively:
  *   - DHKEM(X25519, HKDF-SHA256)
  *   - DHKEM(X448, HKDF-SHA512)
  *   - ChaCha20Poly1305
@@ -36,8 +37,8 @@ import { setupSender } from "./senderContext.ts";
  * In addtion, the HKDF functions contained in this class can only derive
  * keys of the same length as the `hashSize`.
  *
- * If you want to use the unsupported cryptographic algorithms
- * above or derive keys longer than the `hashSize`,
+ * If you want to use the cryptographic algorithms above on the other
+ * runtimes or derive keys longer than the `hashSize`,
  * please use {@link CipherSuite}.
  *
  * This class provides following functions:
@@ -69,7 +70,7 @@ import { setupSender } from "./senderContext.ts";
  * });
  * ```
  *
- * @example Use a ciphersuite which is currently not supported by Web Cryptography API.
+ * @example Use an extension module for DHKEM(X25519, HKDF-SHA256).
  *
  * ```ts
  * import { Aes128Gcm, HkdfSha256, CipherSuite } from "@hpke/core";

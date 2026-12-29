@@ -3,75 +3,12 @@ import type {
   AeadId,
   AeadInterface,
 } from "@hpke/common";
-import { AEAD_USAGES, NativeAlgorithm, toArrayBuffer } from "@hpke/common";
 
-export class AesGcmContext extends NativeAlgorithm
-  implements AeadEncryptionContext {
-  private _rawKey: ArrayBuffer;
-  private _key: CryptoKey | undefined = undefined;
+import { NativeAeadContext } from "./nativeAead.ts";
 
+export class AesGcmContext extends NativeAeadContext {
   public constructor(key: ArrayBufferLike | ArrayBufferView) {
-    super();
-    this._rawKey = toArrayBuffer(key);
-  }
-
-  public async seal(
-    iv: ArrayBufferLike | ArrayBufferView,
-    data: ArrayBufferLike | ArrayBufferView,
-    aad: ArrayBufferLike | ArrayBufferView,
-  ): Promise<ArrayBuffer> {
-    await this._setupKey();
-    const alg = {
-      name: "AES-GCM",
-      iv: toArrayBuffer(iv),
-      additionalData: toArrayBuffer(aad),
-    };
-    const ct: ArrayBuffer = await (this._api as SubtleCrypto).encrypt(
-      alg,
-      this._key as CryptoKey,
-      toArrayBuffer(data),
-    );
-    return ct;
-  }
-
-  public async open(
-    iv: ArrayBufferLike | ArrayBufferView,
-    data: ArrayBufferLike | ArrayBufferView,
-    aad: ArrayBufferLike | ArrayBufferView,
-  ): Promise<ArrayBuffer> {
-    await this._setupKey();
-    const alg = {
-      name: "AES-GCM",
-      iv: toArrayBuffer(iv),
-      additionalData: toArrayBuffer(aad),
-    };
-    const pt: ArrayBuffer = await (this._api as SubtleCrypto).decrypt(
-      alg,
-      this._key as CryptoKey,
-      toArrayBuffer(data),
-    );
-    return pt;
-  }
-
-  protected async _setupKey() {
-    if (this._key !== undefined) {
-      return;
-    }
-    await this._setup();
-    const key = await this._importKey(this._rawKey);
-    (new Uint8Array(this._rawKey)).fill(0);
-    this._key = key;
-    return;
-  }
-
-  private async _importKey(key: ArrayBuffer): Promise<CryptoKey> {
-    return await (this._api as SubtleCrypto).importKey(
-      "raw",
-      key,
-      { name: "AES-GCM" },
-      true,
-      AEAD_USAGES,
-    );
+    super(key, "AES-GCM", "raw");
   }
 }
 

@@ -6,7 +6,7 @@
 </div>
 
 <div align="center">
-A TypeScript <a href="https://datatracker.ietf.org/doc/html/rfc9180">Hybrid Public Key Encryption (HPKE)</a> core module implemented using only <a href="https://www.w3.org/TR/WebCryptoAPI/">Web Cryptography API</a>. It does not support the X448-based KEM and the ChaCha20Poly1305 AEAD, but it has no external module dependencies. It's small in size and tree-shaking friendly.</div>
+A TypeScript <a href="https://datatracker.ietf.org/doc/html/rfc9180">Hybrid Public Key Encryption (HPKE)</a> core module implemented using only <a href="https://www.w3.org/TR/WebCryptoAPI/">Web Cryptography API</a>. It has no external module dependencies, so the X448-based KEM and the ChaCha20Poly1305 AEAD are available only on the runtimes that support them natively. It's small in size and tree-shaking friendly.</div>
 <p></p>
 
 <div align="center">
@@ -19,6 +19,35 @@ Documentation: [jsr.io](https://jsr.io/@hpke/core/doc) |
 Auth and AuthPSK require a KEM that supports AuthEncap/AuthDecap. ML-KEM, X-Wing
 and X25519-Kyber768 support only Base and PSK modes; requesting authentication
 with these KEMs throws `NotSupportedError` (RFC 9180 Section 7.1.5).
+
+`Chacha20Poly1305` of `@hpke/core` relies on the ChaCha20-Poly1305 of the
+[Modern Algorithms in the Web Cryptography API](https://wicg.github.io/webcrypto-modern-algos/),
+which is not available on every runtime yet (confirmed to work on Node.js 26,
+Deno 2.9 and Bun 1.4). Where it is unavailable, sealing and opening fail with an
+error saying that it is not supported. Use
+[@hpke/chacha20poly1305](https://github.com/dajiaji/hpke-js/blob/main/packages/chacha20poly1305/README.md),
+a pure TypeScript implementation, in the following cases:
+
+- You need to support the runtimes without the native ChaCha20-Poly1305.
+- You mostly handle small messages. For messages up to a few kilobytes, the pure
+  TypeScript implementation is much faster than the native one because it does
+  not pay the per-call overhead of the Web Cryptography API. The native one is
+  faster for messages larger than about 16 kilobytes.
+
+```ts
+import {
+  Chacha20Poly1305,
+  CipherSuite,
+  DhkemX25519HkdfSha256,
+  HkdfSha256,
+} from "@hpke/core";
+
+const suite = new CipherSuite({
+  kem: new DhkemX25519HkdfSha256(),
+  kdf: new HkdfSha256(),
+  aead: new Chacha20Poly1305(),
+});
+```
 
 ## Index
 

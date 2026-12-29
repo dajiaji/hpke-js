@@ -20,11 +20,12 @@ import {
  * {@link https://jsr.io/@hpke/core/doc/~/CipherSuiteNative | @hpke/core#CipherSuiteNative} as follows:
  * which supports only the ciphersuites that can be implemented on the native
  * {@link https://www.w3.org/TR/WebCryptoAPI/ | Web Cryptography API}.
- * Therefore, the following cryptographic algorithms are not supported for now:
+ * Therefore, the following cryptographic algorithms are available only on the
+ * runtimes that support them natively:
  * - `DHKEM(X448, HKDF-SHA512)`
  * - `ChaCha20Poly1305`
  *
- * If you want to use the unsupported cryptographic algorithms above,
+ * If you want to use the cryptographic algorithms above on the other runtimes,
  * please use {@link https://jsr.io/@hpke/hpke-js/doc/~/CipherSuite | hpke-js#CipherSuite}.
  *
  * This class provides following functions:

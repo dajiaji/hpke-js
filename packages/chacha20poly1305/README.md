@@ -16,6 +16,11 @@ Documentation: [jsr.io](https://jsr.io/@hpke/chacha20poly1305/doc) |
 
 </div>
 
+`@hpke/core` also provides `Chacha20Poly1305`, which relies on the
+ChaCha20-Poly1305 of the Web Cryptography API. It needs no extra module but
+works only on the runtimes that support the algorithm natively, and it is slower
+than this module for small messages.
+
 ## Index
 
 - [Installation](#installation)
