@@ -12,6 +12,9 @@
 - Fix the encryption contexts of `Aes128Gcm` and `Aes256Gcm` importing an
   already zeroized key when `seal()` or `open()` is called again while the first
   call is still setting up the key. `CipherSuite` was not affected.
+- Support one-stage KDFs (e.g., SHAKE128 provided by `@hpke/shake`) in the key
+  schedule and the secret export interface as defined in draft-ietf-hpke-hpke.
+  The behavior for the existing two-stage KDFs (HKDF) is unchanged.
 
 ## Version 1.10.1
 

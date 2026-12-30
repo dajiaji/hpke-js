@@ -12,6 +12,8 @@ import {
   INFO_LENGTH_LIMIT,
   INPUT_LENGTH_LIMIT,
   InvalidParamError,
+  isOneStageKdf,
+  lengthPrefixed,
   MINIMUM_PSK_LENGTH,
   NotSupportedError,
   toUint8Array,
@@ -138,7 +140,10 @@ export function checkParams(
 
 /**
  * Runs the key schedule defined in
- * [RFC9180 Section 5.1](https://www.rfc-editor.org/rfc/rfc9180.html#section-5.1).
+ * [RFC9180 Section 5.1](https://www.rfc-editor.org/rfc/rfc9180.html#section-5.1),
+ * or the one for one-stage KDFs defined in
+ * [draft-ietf-hpke-hpke](https://datatracker.ietf.org/doc/draft-ietf-hpke-hpke/)
+ * if the KDF of the suite is a one-stage KDF.
  *
  * @param auth Whether the Auth or AuthPSK mode is requested.
  */
@@ -158,6 +163,39 @@ export async function keySchedule(
 
   const pskId = params.psk === undefined ? EMPTY : toUint8Array(params.psk.id);
   const info = params.info === undefined ? EMPTY : toUint8Array(params.info);
+  const exportOnly = aead.id === 0xffff; /* AeadId.ExportOnly */
+
+  if (isOneStageKdf(kdf)) {
+    // CombineSecrets_OneStage. lengthPrefixed() rejects psk, psk_id and info
+    // longer than 65,535 bytes.
+    const nk = exportOnly ? 0 : aead.keySize;
+    const nn = exportOnly ? 0 : aead.nonceSize;
+    const psk = params.psk === undefined ? EMPTY : toUint8Array(params.psk.key);
+    const secret = await kdf.labeledDerive(
+      concat(
+        lengthPrefixed(psk),
+        lengthPrefixed(new Uint8Array(sharedSecret)),
+      ),
+      LABEL_SECRET,
+      concat(
+        new Uint8Array([mode]),
+        lengthPrefixed(pskId),
+        lengthPrefixed(info),
+      ),
+      nk + nn + kdf.hashSize,
+    );
+    // For ExportOnly, key and baseNonce are undefined.
+    return {
+      aead: aead,
+      exporterSecret: secret.slice(nk + nn),
+      key: exportOnly ? undefined : secret.slice(0, nk),
+      baseNonce: exportOnly
+        ? undefined
+        : new Uint8Array(secret.slice(nk, nk + nn)),
+      seq: 0,
+    } as AeadParams;
+  }
+
   const noPskId = pskId.byteLength === 0;
   const [pskIdHash, infoHash] = await Promise.all([
     (noPskId && EMPTY_PSK_ID_HASHES.get(suite)) ||
@@ -178,7 +216,6 @@ export async function keySchedule(
   const ikm = kdf.buildLabeledIkm(LABEL_SECRET, psk);
 
   // exporter_secret, key and base_nonce are derived concurrently.
-  const exportOnly = aead.id === 0xffff; /* AeadId.ExportOnly */
   const [exporterSecret, key, baseNonce] = await Promise.all(
     (
       [
