@@ -3,9 +3,14 @@ name: Publish
 on:
   release:
     types: [created]
+  # To run it again from the main branch, e.g. after a fix of this workflow.
+  # The versions which are already published are skipped.
+  workflow_dispatch:
 
 jobs:
   publish-to-jsr:
+    # A manual run publishes only from the main branch.
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,12 +27,14 @@ jobs:
       - name: Run deno publish
         # Publish in dependency order. Versions that already exist on JSR are
         # skipped by `deno publish`.
+        # TODO: Add shake after chacha20poly1305, here and in publish-to-npm,
+        # once the core which supports one-stage KDFs is published.
         run: |
+          failed=()
           for pkg in \
             common \
             core \
             chacha20poly1305 \
-            shake \
             dhkem-x25519 \
             dhkem-x448 \
             dhkem-secp256k1 \
@@ -39,11 +46,21 @@ jobs:
             jose \
             ohttp; do
             echo "::group::deno publish @hpke/${pkg}"
-            (cd "packages/${pkg}" && deno publish)
+            # A failure does not stop the remaining packages; the step fails
+            # at the end if any package could not be published.
+            if ! (cd "packages/${pkg}" && deno publish); then
+              failed+=("@hpke/${pkg}")
+            fi
             echo "::endgroup::"
           done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Failed to publish: ${failed[*]}"
+            exit 1
+          fi
 
   publish-to-npm:
+    # A manual run publishes only from the main branch.
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -62,9 +79,11 @@ jobs:
       - uses: denoland/setup-deno@e95548e56dfa95d4e1a28d6f422fafe75c4c26fb # v2.0.3
         with:
           deno-version: 2.x
-      - name: Build npm packages
-        run: deno task npm
-      - name: Stage updated packages to npm
+      # A package is built only if its version is not published yet. The
+      # build takes the other packages from the registry, so building all of
+      # them first would fail whenever one needs a version of another which is
+      # published by this very run (e.g. core needs a new API of common).
+      - name: Build and stage updated packages to npm
         run: |
           err_log=$(mktemp)
           stage_log=$(mktemp)
@@ -72,8 +91,14 @@ jobs:
           stage_if_needed() {
             local dir="./npm/packages/$1"
             local name version published
-            name=$(node --input-type=module -e "import p from '$dir/package.json' with { type: 'json' }; console.log(p.name)")
-            version=$(node --input-type=module -e "import p from '$dir/package.json' with { type: 'json' }; console.log(p.version)")
+            # The name on npm: hpke-js is not scoped there.
+            if [ "$1" = "hpke-js" ]; then name="hpke-js"; else name="@hpke/$1"; fi
+            version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "./packages/$1/deno.jsonc" | head -n 1)
+            if [ -z "$version" ]; then
+              echo "::error::Failed to read the version of $name"
+              failed+=("$name")
+              return
+            fi
             # Check whether this exact version exists (not just the "latest" dist-tag).
             # E404 means the version (or the package itself) is not published yet; any other error is fatal.
             if ! published=$(npm view "$name@$version" version 2>"$err_log"); then
@@ -89,6 +114,14 @@ jobs:
               echo "::notice::Skipped $name@$version (already published)"
               return
             fi
+            echo "::group::Build $name@$version"
+            if ! deno task "npm-build:$1" || ! deno task "npm-pack:$1"; then
+              echo "::endgroup::"
+              echo "::error::Failed to build $name@$version"
+              failed+=("$name@$version")
+              return
+            fi
+            echo "::endgroup::"
             echo "Staging $name@$version"
             if npm stage publish "$dir" >"$stage_log" 2>&1; then
               cat "$stage_log"
@@ -108,12 +141,11 @@ jobs:
             failed+=("$name@$version")
           }
           # Stage in dependency order: common → core → extension packages.
-          # A staging failure does not stop the remaining packages; the step
-          # fails at the end if any package could not be staged.
+          # A build or staging failure does not stop the remaining packages;
+          # the step fails at the end if any package could not be staged.
           stage_if_needed common
           stage_if_needed core
           stage_if_needed chacha20poly1305
-          stage_if_needed shake
           stage_if_needed dhkem-x25519
           stage_if_needed dhkem-x448
           stage_if_needed dhkem-secp256k1
@@ -125,6 +157,6 @@ jobs:
           stage_if_needed jose
           stage_if_needed ohttp
           if [ ${#failed[@]} -gt 0 ]; then
-            echo "::error::Failed to stage: ${failed[*]}"
+            echo "::error::Failed to build or stage: ${failed[*]}"
             exit 1
           fi
