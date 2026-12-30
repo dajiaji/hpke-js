@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## Version 1.11.0
+
+Released 2026-12-30
+
 - Add `Chacha20Poly1305`, an AEAD built on the ChaCha20-Poly1305 of the Web
   Cryptography API. It works only on the runtimes that support the algorithm
   natively; `@hpke/chacha20poly1305` remains the choice for the other runtimes
@@ -15,6 +19,11 @@
 - Support one-stage KDFs (e.g., SHAKE128 provided by `@hpke/shake`) in the key
   schedule and the secret export interface as defined in draft-ietf-hpke-hpke.
   The behavior for the existing two-stage KDFs (HKDF) is unchanged.
+- Speed up the key schedule by deriving `exporter_secret`, `key` and
+  `base_nonce` concurrently, and by computing `psk_id_hash` for the empty
+  `psk_id` once per `CipherSuite`.
+- Move the key schedule out of `CipherSuite` into a module of its own. This is
+  an internal change.
 
 ## Version 1.10.1
 
