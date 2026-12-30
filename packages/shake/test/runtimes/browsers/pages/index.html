@@ -1,0 +1,112 @@
+<html>
+  <head>
+    <title>@hpke/shake test</title>
+  </head>
+  <body>
+    <script type="module">
+    import {
+      Aes128Gcm,
+      CipherSuite,
+      DhkemP256HkdfSha256,
+      DhkemP384HkdfSha384,
+      DhkemP521HkdfSha512,
+    } from "./src/hpke-core.js";
+    import {
+      Shake128,
+      Shake256,
+      TurboShake128,
+      TurboShake256,
+    } from "./src/hpke-shake.js";
+
+    const kems = [
+      new DhkemP256HkdfSha256(),
+      new DhkemP384HkdfSha384(),
+      new DhkemP521HkdfSha512(),
+    ];
+
+    const kdfs = [
+      new Shake128(),
+      new Shake256(),
+      new TurboShake128(),
+      new TurboShake256(),
+    ];
+
+    globalThis.run = async () => {
+      let pass = 0;
+      let fail = 0;
+      const aead = new Aes128Gcm();
+      for (const kem of kems) {
+        for (const kdf of kdfs) {
+          try {
+            const suite = new CipherSuite({
+              kem: kem,
+              kdf: kdf,
+              aead: aead,
+            });
+
+            const rkp = await suite.kem.generateKeyPair();
+
+            const sender = await suite.createSenderContext({
+              recipientPublicKey: rkp.publicKey,
+            });
+
+            const recipient = await suite.createRecipientContext({
+              recipientKey: rkp,
+              enc: sender.enc,
+            });
+
+            // encrypt
+            const ct = await sender.seal(
+              new TextEncoder().encode("hello world!"),
+            );
+
+            // decrypt
+            const pt = await recipient.open(ct);
+
+            // hello world!
+            "hello world!" === new TextDecoder().decode(pt) ? pass++ : fail++;
+          } catch (e) {
+            fail++;
+          }
+        }
+      }
+      document.getElementById("pass").innerHTML = pass;
+      document.getElementById("fail").innerHTML = fail;
+    };
+
+    globalThis.reset = () => {
+      document.getElementById("pass").innerHTML = "-";
+      document.getElementById("fail").innerHTML = "-";
+    };
+    </script>
+
+    <h1>
+      <a href="https://github.com/dajiaji/hpke-js">@hpke/shake</a>
+      test
+    </h1>
+
+    <div id="operation">
+      <button type="button" onclick="run()">run</button>
+      <button type="button" onclick="reset()">reset</button>
+    </div>
+
+    <br />
+
+    <div id="test">
+      <table>
+        <tr>
+          <th>
+            <font color="green">pass:</font>
+          </th>
+          <td id="pass">-</td>
+        </tr>
+        <tr>
+          <th>
+            <font color="red">fail:</font>
+          </th>
+          <td id="fail">-</td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

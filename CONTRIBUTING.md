@@ -56,6 +56,7 @@ The project provides several tasks for development and testing:
 - `deno task test:deno:core`: Test the core package
 - `deno task test:deno:chacha20poly1305`: Test the ChaCha20-Poly1305
   implementation
+- `deno task test:deno:shake`: Test the SHAKE and TurboSHAKE KDF implementation
 - `deno task test:deno:dhkem-x25519`: Test the X25519 DHKEM implementation
 - `deno task test:deno:dhkem-x448`: Test the X448 DHKEM implementation
 - `deno task test:deno:dhkem-secp256k1`: Test the secp256k1 DHKEM implementation
@@ -175,6 +176,7 @@ The project is organized as a monorepo with the following packages:
 - `packages/common`: Common utilities and types
 - `packages/core`: Core HPKE implementation
 - `packages/chacha20poly1305`: ChaCha20-Poly1305 AEAD implementation
+- `packages/shake`: SHAKE and TurboSHAKE KDF implementation
 - `packages/dhkem-x25519`: X25519 DHKEM implementation
 - `packages/dhkem-x448`: X448 DHKEM implementation
 - `packages/dhkem-secp256k1`: secp256k1 DHKEM implementation
