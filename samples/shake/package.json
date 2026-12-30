@@ -1,0 +1,16 @@
+{
+  "name": "hpke-js-sample-shake",
+  "description": "HPKE with SHAKE128 as the KDF.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@hpke/core": "^1.11.0",
+    "@hpke/shake": "^0.0.1"
+  }
+}

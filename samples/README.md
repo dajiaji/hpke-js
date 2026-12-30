@@ -9,6 +9,7 @@ not the expected one.
 | --------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------- |
 | [core](./core/)                                           | `@hpke/core`                                    | HPKE with DHKEM(P-256, HKDF-SHA256), HKDF-SHA256 and AES-128-GCM.    |
 | [chacha20poly1305](./chacha20poly1305/)                   | `@hpke/chacha20poly1305`, `@hpke/core`          | HPKE with ChaCha20-Poly1305 as the AEAD.                             |
+| [shake](./shake/)                                         | `@hpke/shake`, `@hpke/core`                     | HPKE with SHAKE128 as the KDF.                                       |
 | [dhkem-x25519](./dhkem-x25519/)                           | `@hpke/dhkem-x25519`, `@hpke/core`              | HPKE with DHKEM(X25519, HKDF-SHA256).                                |
 | [dhkem-x448](./dhkem-x448/)                               | `@hpke/dhkem-x448`, `@hpke/core`                | HPKE with DHKEM(X448, HKDF-SHA512).                                  |
 | [dhkem-secp256k1](./dhkem-secp256k1/)                     | `@hpke/dhkem-secp256k1`, `@hpke/core`           | HPKE with DHKEM(secp256k1, HKDF-SHA256).                             |
