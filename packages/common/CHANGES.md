@@ -2,11 +2,23 @@
 
 ## Unreleased
 
+## Version 1.14.0
+
+Released 2026-12-30
+
 - Add the one-stage KDF framework defined in draft-ietf-hpke-hpke:
   `OneStageKdfInterface`, the `OneStageKdf` base class, `isOneStageKdf()`,
   `buildLabeledDeriveIkm()` and `lengthPrefixed()`.
 - Export the `Keccak` class so that extension packages can build XOFs such as
   TurboSHAKE on top of it.
+- Work around WebKit failing to generate or import an X25519/X448 private key
+  whose first byte is `0x00`: key pair generation falls back to importing a
+  random private key, and such a key is imported as a JWK.
+- Apply the Firefox workaround for exporting an EC private key imported from a
+  PKCS#8 without the public key (Mozilla bug 2000795) to `serializePrivateKey()`
+  as well.
+- Import the HMAC key for the empty HKDF salt once per KDF instance instead of
+  on every `extract()` call.
 
 ## Version 1.13.0
 
