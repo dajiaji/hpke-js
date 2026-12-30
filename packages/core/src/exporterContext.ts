@@ -3,6 +3,7 @@ import {
   ExportError,
   INPUT_LENGTH_LIMIT,
   InvalidParamError,
+  isOneStageKdf,
   NotSupportedError,
   toArrayBuffer,
 } from "@hpke/common";
@@ -44,12 +45,20 @@ export class ExporterContextImpl implements EncryptionContext {
       throw new InvalidParamError("Too long exporter context");
     }
     try {
-      return await this._kdf.labeledExpand(
-        this.exporterSecret,
-        LABEL_SEC,
-        new Uint8Array(rawExporterContext),
-        len,
-      );
+      const kdf = this._kdf;
+      return await (isOneStageKdf(kdf)
+        ? kdf.labeledDerive(
+          this.exporterSecret,
+          LABEL_SEC,
+          new Uint8Array(rawExporterContext),
+          len,
+        )
+        : kdf.labeledExpand(
+          this.exporterSecret,
+          LABEL_SEC,
+          new Uint8Array(rawExporterContext),
+          len,
+        ));
     } catch (e: unknown) {
       throw new ExportError(e);
     }

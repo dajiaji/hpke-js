@@ -27,6 +27,7 @@ jobs:
             common \
             core \
             chacha20poly1305 \
+            shake \
             dhkem-x25519 \
             dhkem-x448 \
             dhkem-secp256k1 \
@@ -112,6 +113,7 @@ jobs:
           stage_if_needed common
           stage_if_needed core
           stage_if_needed chacha20poly1305
+          stage_if_needed shake
           stage_if_needed dhkem-x25519
           stage_if_needed dhkem-x448
           stage_if_needed dhkem-secp256k1
