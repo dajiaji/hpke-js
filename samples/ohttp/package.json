@@ -11,6 +11,6 @@
   },
   "dependencies": {
     "@hpke/core": "^1.11.0",
-    "@hpke/ohttp": "^0.2.0"
+    "@hpke/ohttp": "^0.3.0"
   }
 }

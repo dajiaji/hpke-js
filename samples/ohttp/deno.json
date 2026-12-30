@@ -1,6 +1,6 @@
 {
   "imports": {
     "@hpke/core": "jsr:@hpke/core@^1.11.0",
-    "@hpke/ohttp": "jsr:@hpke/ohttp@^0.2.0"
+    "@hpke/ohttp": "jsr:@hpke/ohttp@^0.3.0"
   }
 }
