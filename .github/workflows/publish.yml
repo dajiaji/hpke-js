@@ -27,14 +27,13 @@ jobs:
       - name: Run deno publish
         # Publish in dependency order. Versions that already exist on JSR are
         # skipped by `deno publish`.
-        # TODO: Add shake after chacha20poly1305, here and in publish-to-npm,
-        # once the core which supports one-stage KDFs is published.
         run: |
           failed=()
           for pkg in \
             common \
             core \
             chacha20poly1305 \
+            shake \
             dhkem-x25519 \
             dhkem-x448 \
             dhkem-secp256k1 \
@@ -146,6 +145,7 @@ jobs:
           stage_if_needed common
           stage_if_needed core
           stage_if_needed chacha20poly1305
+          stage_if_needed shake
           stage_if_needed dhkem-x25519
           stage_if_needed dhkem-x448
           stage_if_needed dhkem-secp256k1
