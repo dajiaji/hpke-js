@@ -1,5 +1,5 @@
-// HPKE in the base mode with SHAKE128 as the KDF, which is a one-stage KDF of
-// draft-ietf-hpke-hpke.
+// HPKE in the base mode with SHAKE128 as the KDF, a one-stage KDF defined
+// in draft-ietf-hpke-pq.
 //
 // The KDF is of @hpke/shake, and the rest of the cipher suite is of
 // @hpke/core.

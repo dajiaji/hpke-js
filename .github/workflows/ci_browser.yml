@@ -42,6 +42,8 @@ jobs:
           cp -rf ../core/test/runtimes/browsers/pages/* test/runtimes/browsers/pages/core
           mkdir test/runtimes/browsers/pages/chacha20poly1305
           cp -rf ../chacha20poly1305/test/runtimes/browsers/pages/* test/runtimes/browsers/pages/chacha20poly1305
+          mkdir test/runtimes/browsers/pages/shake
+          cp -rf ../shake/test/runtimes/browsers/pages/* test/runtimes/browsers/pages/shake
           mkdir test/runtimes/browsers/pages/dhkem-x25519
           cp -rf ../dhkem-x25519/test/runtimes/browsers/pages/* test/runtimes/browsers/pages/dhkem-x25519
           mkdir test/runtimes/browsers/pages/dhkem-x448
@@ -64,6 +66,7 @@ jobs:
           deno task minify > ../hpke-js/test/runtimes/browsers/pages/dhkem-x25519/src/hpke-core.js
           deno task minify > ../hpke-js/test/runtimes/browsers/pages/dhkem-x448/src/hpke-core.js
           deno task minify > ../hpke-js/test/runtimes/browsers/pages/chacha20poly1305/src/hpke-core.js
+          deno task minify > ../hpke-js/test/runtimes/browsers/pages/shake/src/hpke-core.js
           deno task minify > ../hpke-js/test/runtimes/browsers/pages/hybridkem-x-wing/src/hpke-core.js
           deno task minify > ../hpke-js/test/runtimes/browsers/pages/ml-kem/src/hpke-core.js
           deno task minify > ../hpke-js/test/runtimes/browsers/pages/dhkem-secp256k1/src/hpke-core.js
@@ -72,6 +75,11 @@ jobs:
         run: |
           typedoc --name "@hpke/chacha20poly1305 $(git describe --tags --abbrev=0)" --out ../hpke-js/test/runtimes/browsers/pages/chacha20poly1305/docs mod.ts
           deno task minify > ../hpke-js/test/runtimes/browsers/pages/chacha20poly1305/src/hpke-chacha20poly1305.js
+      - name: Build docs for @hpke/shake
+        working-directory: ./packages/shake
+        run: |
+          typedoc --name "@hpke/shake" --out ../hpke-js/test/runtimes/browsers/pages/shake/docs mod.ts
+          deno task minify > ../hpke-js/test/runtimes/browsers/pages/shake/src/hpke-shake.js
       - name: Build docs for @hpke/dhkem-x25519
         working-directory: ./packages/dhkem-x25519
         run: |

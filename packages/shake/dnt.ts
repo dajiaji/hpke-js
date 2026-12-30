@@ -1,16 +1,10 @@
-import { build, emptyDir } from "@deno/dnt";
-import {
-  markEsmSideEffectFree,
-  removeDevDependencies,
-  writeNpmIgnore,
-} from "../../utils/dntCommon.ts";
+import { build } from "@deno/dnt";
+import { afterBuild, beforeBuild } from "../../utils/dntCommon.ts";
 
 const denoPkg = JSON.parse(await Deno.readTextFile("./deno.jsonc"));
 const outDir = "../../npm/packages/shake";
 
-// This package has no runtime-specific tests (test/runtimes/*), so the shared
-// beforeBuild/afterBuild helpers, which copy them, are not used here.
-await emptyDir(outDir);
+await beforeBuild("shake");
 
 await build({
   entryPoints: ["./mod.ts"],
@@ -81,8 +75,4 @@ await build({
 });
 
 // post build steps
-markEsmSideEffectFree("shake");
-removeDevDependencies("shake");
-Deno.copyFileSync("LICENSE", `${outDir}/LICENSE`);
-Deno.copyFileSync("README.md", `${outDir}/README.md`);
-writeNpmIgnore(`${outDir}/.npmignore`);
+afterBuild("shake");

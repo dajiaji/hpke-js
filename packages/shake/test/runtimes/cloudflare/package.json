@@ -1,0 +1,23 @@
+{
+  "name": "test-cloudflare-hpke-shake",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "wrangler dev",
+    "test": "vitest run",
+    "cf-typegen": "wrangler types"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.12",
+    "@cloudflare/workers-types": "^5.20261101.1",
+    "typescript": "^5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "^4.156.0"
+  },
+  "dependencies": {
+    "@hpke/core": "^1.11.0",
+    "@hpke/shake": "^0.0.1"
+  }
+}
