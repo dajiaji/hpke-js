@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## Version 0.3.0
+
+Released 2026-12-30
 
 - Fix `deserializeKeyConfig` and `createOhttpClient` rejecting an
   `application/ohttp-keys` payload that contains a key configuration for a KEM
