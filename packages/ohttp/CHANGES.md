@@ -11,6 +11,10 @@
   X25519Kyber768Draft00. `createOhttpClient` also parses the entries of the KEM
   it is given by that KEM's `publicKeySize`, so any `KemInterface`
   implementation works with a raw `application/ohttp-keys` payload.
+- Reject key configurations with an empty cipher suite list or with bytes left
+  over after the cipher suites, as RFC 9458 requires for incorrectly encoded key
+  configuration collections. `deserializeKeyConfig` and `createOhttpClient`
+  previously accepted them.
 - Add an optional `kems` argument to `deserializeKeyConfig` and export
   `OhttpKemPublicKeySize`, to parse entries of KEMs that are not built in.
 

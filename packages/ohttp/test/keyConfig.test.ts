@@ -1,7 +1,11 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 
-import { deserializeKeyConfig, serializeKeyConfig } from "../mod.ts";
+import {
+  deserializeKeyConfig,
+  OhttpError,
+  serializeKeyConfig,
+} from "../mod.ts";
 import type { OhttpKeyConfig } from "../mod.ts";
 
 describe("KeyConfig", () => {
@@ -214,6 +218,50 @@ describe("KeyConfig", () => {
         () => deserializeKeyConfig(buf),
         Error,
         "multiple of 4",
+      );
+    });
+
+    const valid: OhttpKeyConfig = {
+      keyId: 0x01,
+      kem: 0x0020,
+      publicKey: new Uint8Array(32).fill(0xaa),
+      cipherSuites: [{ kdf: 0x0001, aead: 0x0001 }],
+    };
+
+    it("should throw on an empty cipher suite list", () => {
+      const empty = serializeKeyConfig({ ...valid, cipherSuites: [] });
+      assertThrows(
+        () => deserializeKeyConfig(empty),
+        OhttpError,
+        "must not be empty",
+      );
+    });
+
+    it("should throw on trailing bytes in an entry", () => {
+      const ok = serializeKeyConfig(valid);
+      for (const extra of [1, 4]) {
+        const buf = new Uint8Array(ok.length + extra);
+        buf.set(ok);
+        // Extend the entry's length prefix over the extra bytes.
+        new DataView(buf.buffer).setUint16(0, ok.length - 2 + extra);
+        assertThrows(
+          () => deserializeKeyConfig(buf),
+          OhttpError,
+          "Trailing bytes",
+        );
+      }
+    });
+
+    it("should reject the whole list when a later entry is invalid", () => {
+      const ok = serializeKeyConfig(valid);
+      const bad = serializeKeyConfig({ ...valid, keyId: 2, cipherSuites: [] });
+      const buf = new Uint8Array(ok.length + bad.length);
+      buf.set(ok);
+      buf.set(bad, ok.length);
+      assertThrows(
+        () => deserializeKeyConfig(buf),
+        OhttpError,
+        "must not be empty",
       );
     });
   });

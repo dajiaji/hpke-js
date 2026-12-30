@@ -49,6 +49,10 @@ export interface OhttpKemPublicKeySize {
  *
  * Each KeyConfig is prefixed with its 2-byte length.
  *
+ * An incorrectly encoded payload is rejected as a whole (RFC 9458 Section
+ * 3.2): a truncated entry, an empty cipher suite list, or bytes left over
+ * after an entry's cipher suites all throw an `OhttpError`.
+ *
  * The public key length is not on the wire; it follows from the KEM. An entry
  * whose KEM is neither built in (see below) nor listed in `kems` cannot be
  * parsed, so it is skipped by its length prefix and left out of the result.
@@ -130,8 +134,14 @@ function parseSingleKeyConfig(
       "Invalid cipher suites length (must be multiple of 4)",
     );
   }
+  if (csLen === 0) {
+    throw new OhttpError("Invalid cipher suites length (must not be empty)");
+  }
   if (offset + csLen > end) {
     throw new OhttpError("Truncated key config: cipherSuites");
+  }
+  if (offset + csLen < end) {
+    throw new OhttpError("Trailing bytes in key config");
   }
 
   const cipherSuites: OhttpCipherSuite[] = [];
