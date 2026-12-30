@@ -46,7 +46,7 @@ jobs:
           echo "$CHANGED_FILES"
 
           # Run all tests if common, core, CI/CD files, or root files are changed
-          if echo "$CHANGED_FILES" | grep -E '^(packages/(common|core)/|\.github/|deno\.jsonc|\.gitignore|tsconfig\.json|npm/|utils/)'; then
+          if echo "$CHANGED_FILES" | grep -E '^(packages/(common|core)/|\.github/|deno\.jsonc|deno\.lock|\.gitignore|tsconfig\.json|npm/|utils/)'; then
             echo "run-all=true" >> $GITHUB_OUTPUT
             echo "packages=[]" >> $GITHUB_OUTPUT
           else
@@ -81,6 +81,10 @@ jobs:
           deno fmt --check
           deno task test:deno
           deno task cov > coverage.lcov
+      - name: Check that deno.lock is up to date
+        # `deno publish` in the Publish workflow aborts on a dirty working
+        # tree, so catch lock drift here.
+        run: git diff --exit-code deno.lock
       - uses: codecov/codecov-action@f32b3a3741e1053eb607407145bc9619351dc93b # v2.1.0
         if: matrix.deno-version == '2.x'
         with:
@@ -113,6 +117,10 @@ jobs:
           deno fmt --check packages/"$PACKAGE"
           deno task test:deno:"$PACKAGE"
           deno task check:"$PACKAGE"
+      - name: Check that deno.lock is up to date
+        # `deno publish` in the Publish workflow aborts on a dirty working
+        # tree, so catch lock drift here.
+        run: git diff --exit-code deno.lock
       - name: Run deno publish (dry) for package
         env:
           PACKAGE: ${{ matrix.package }}
