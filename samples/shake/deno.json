@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@hpke/core": "jsr:@hpke/core@^1.11.0",
+    "@hpke/shake": "jsr:@hpke/shake@^0.0.1"
+  }
+}
