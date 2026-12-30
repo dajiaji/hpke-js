@@ -2,6 +2,7 @@ export { OhttpError } from "./src/errors.ts";
 export {
   deserializeKeyConfig,
   type OhttpCipherSuite,
+  type OhttpKemPublicKeySize,
   type OhttpKeyConfig,
   serializeKeyConfig,
 } from "./src/keyConfig.ts";
