@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Replace the Keccak permutation and sponge with those of webpqc
+  (packages/sha3), which are a few times faster. The outputs of `Keccak`,
+  `sha3_256`, `sha3_384`, `sha3_512`, `shake128` and `shake256` do not change.
+  `Keccak` accepts only an even number of rounds now.
+
 ## Version 1.14.0
 
 Released 2026-12-30
